@@ -113,10 +113,23 @@ from tropass_sdk.schemas import MLModelResponseSchema, ModelUsageSchema
 MLModelResponseSchema(
     panel_items=[...],
     usage=[
-        ModelUsageSchema(kind="llm", model="qwen35-35b-a3b", operation="Протокол", calls=9,
-                         input_tokens=41000, output_tokens=5200, duration_ms=73000),
-        ModelUsageSchema(kind="asr", model="gigaam-rnnt+diar", operation="Протокол",
-                         media_duration_ms=1_500_000, duration_ms=42000, cache="miss"),
+        ModelUsageSchema(
+            kind="llm",
+            model="qwen35-35b-a3b",
+            operation="Протокол",
+            calls=9,
+            input_tokens=41000,
+            output_tokens=5200,
+            duration_ms=73000,
+        ),
+        ModelUsageSchema(
+            kind="asr",
+            model="gigaam-rnnt+diar",
+            operation="Протокол",
+            media_duration_ms=1_500_000,
+            duration_ms=42000,
+            cache="miss",
+        ),
     ],
 )
 ```

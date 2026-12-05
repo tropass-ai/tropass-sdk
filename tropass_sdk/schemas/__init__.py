@@ -15,6 +15,7 @@ from tropass_sdk.schemas.model_contract_schema import (
     ModelPlotDataSchema,
     ModelPrimaryDataSchema,
     ModelSeriesDataSchema,
+    ModelUsageSchema,
 )
 
 
@@ -33,4 +34,5 @@ __all__ = [
     "ModelPlotDataSchema",
     "ModelPrimaryDataSchema",
     "ModelSeriesDataSchema",
+    "ModelUsageSchema",
 ]

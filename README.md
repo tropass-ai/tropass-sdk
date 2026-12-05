@@ -101,6 +101,43 @@ def predict_handler(
 }
 ```
 
+### Учёт расхода (`usage`)
+
+Модель может вернуть необязательное поле `usage` — список `ModelUsageSchema`, по элементу на каждую модель LLM
+и на распознавание речи. Агент пишет его в журнал событием `model_task.usage`, клиенту оно не уходит. Модели
+без учёта расхода поле не заполняют: ответ сериализуется как раньше.
+
+```python
+from tropass_sdk.schemas import MLModelResponseSchema, ModelUsageSchema
+
+MLModelResponseSchema(
+    panel_items=[...],
+    usage=[
+        ModelUsageSchema(
+            kind="llm",
+            model="qwen35-35b-a3b",
+            operation="Протокол",
+            calls=9,
+            input_tokens=41000,
+            output_tokens=5200,
+            duration_ms=73000,
+        ),
+        ModelUsageSchema(
+            kind="asr",
+            model="gigaam-rnnt+diar",
+            operation="Протокол",
+            media_duration_ms=1_500_000,
+            duration_ms=42000,
+            cache="miss",
+        ),
+    ],
+)
+```
+
+Поля: `kind` (`llm`, `asr`), `model`, `operation`, `calls`, `calls_without_usage` (ответы LLM без `usage`),
+`input_tokens`, `output_tokens`, `cached_input_tokens`, `duration_ms`, `media_duration_ms`, `cache` (`hit`,
+`miss`, `off`). Текста запроса и ответа в `usage` нет. Лишние поля элемента при разборе пропускаются.
+
 ## ⚡ Варианты запуска
 
 Для запуска создайте экземпляр приложения c помощью метода `build_application`. Важно! Имя приложения обязательно должно быть `application`:

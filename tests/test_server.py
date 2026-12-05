@@ -288,7 +288,7 @@ def test_prediction_returns_traceback_in_debug_mode() -> None:
         debug=True,
     ).build_application()
 
-    client = TestClient(app)
+    client = TestClient(app, raise_server_exceptions=False)
 
     request_data = {
         "model_input": {
@@ -302,4 +302,5 @@ def test_prediction_returns_traceback_in_debug_mode() -> None:
     response = client.post("/prediction", json=request_data)
 
     assert response.status_code == http.HTTPStatus.INTERNAL_SERVER_ERROR
-    assert response.text == ""
+    assert "Traceback" in response.text
+    assert "ValueError" in response.text

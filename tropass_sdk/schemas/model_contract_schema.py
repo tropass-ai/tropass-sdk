@@ -43,8 +43,39 @@ class ModelPanelOutputSchema(BaseModel):
     panel_show_order: int | None = None
 
 
+class ModelUsageSchema(BaseModel):
+    """Resources spent on a task: LLM calls and speech recognition, one item per model.
+
+    Filling `usage` is optional for a model; clients without support skip it. No request or response text here,
+    only numbers and model names.
+    """
+
+    model_config = pydantic.ConfigDict(extra="ignore")
+
+    kind: str = pydantic.Field(description="Resource kind: `llm` or `asr`.")
+    model: str = pydantic.Field(description="LLM model or speech recognition version.")
+    operation: str | None = pydantic.Field(default=None, description="Task mode chosen by the user.")
+    calls: int = 0
+    calls_without_usage: int = pydantic.Field(default=0, description="LLM responses without a `usage` field.")
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cached_input_tokens: int = 0
+    duration_ms: int = pydantic.Field(default=0, description="Time spent in model requests, ms.")
+    media_duration_ms: int | None = pydantic.Field(default=None, description="Recognized audio duration, ms.")
+    cache: str | None = pydantic.Field(default=None, description="Recognition cache: `hit`, `miss` or `off`.")
+
+
 class MLModelResponseSchema(BaseModel):
     panel_items: list[ModelPanelOutputSchema] = pydantic.Field(default_factory=list)
+    usage: list[ModelUsageSchema] = pydantic.Field(default_factory=list)
+
+    @pydantic.model_serializer(mode="wrap")
+    def _skip_empty_usage(self, handler: pydantic.SerializerFunctionWrapHandler) -> dict[str, typing.Any]:
+        # Responses of models without usage accounting stay the same: an empty `usage` is not serialized.
+        serialized: dict[str, typing.Any] = handler(self)
+        if not self.usage:
+            serialized.pop("usage", None)
+        return serialized
 
 
 MODEL_INPUT_TYPE: typing.TypeAlias = dict[str, list[typing.Any] | dict[str, typing.Any]]

@@ -21,3 +21,5 @@ dist/
 .venv
 uv.lock
 .codex
+build/
+*.egg-info/
